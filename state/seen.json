@@ -1,5 +1,5 @@
 {
-"updated": "2026-11-29T07:27:04",
+"updated": "2026-11-30T08:20:57",
 "seen": [
 "Exekutive|$FILE|Arjun Mody|ACN|2026-06-02|Verkauf|1001.0|",
 "Exekutive|$FILE|Arjun Mody|ADBE|2026-06-02|Verkauf|1001.0|",
@@ -1316,6 +1316,9 @@
 "Senat|0541be4f-4f96-4d84-8d6f-d349f218bb2a|John Fetterman|nan|2026-09-15|Kauf|1001.0|Child",
 "Senat|0541be4f-4f96-4d84-8d6f-d349f218bb2a|John Fetterman|nan|2026-09-16|Kauf|1001.0|Child",
 "Senat|0a93a20c-2a0f-4979-80ca-cc2f61297527|James Conley Justice, II|nan|2026-08-14|Teilverkauf|50000000.0|Self",
+"Senat|1d75cb4e-2c07-44bc-b985-ef13e1142388|John W Hickenlooper|FWONK|2026-11-09|Teilverkauf|100001.0|Spouse",
+"Senat|1d75cb4e-2c07-44bc-b985-ef13e1142388|John W Hickenlooper|SIRI|2026-10-29|Verkauf|100001.0|Spouse",
+"Senat|1d75cb4e-2c07-44bc-b985-ef13e1142388|John W Hickenlooper|SIRI|2026-11-04|Teilverkauf|50001.0|Spouse",
 "Senat|21941188-c04d-4713-8e6f-d954918e93fd|John Boozman|CMBS|2026-10-21|Teilverkauf|1001.0|Joint",
 "Senat|21941188-c04d-4713-8e6f-d954918e93fd|John Boozman|TLH|2026-10-21|Teilverkauf|1001.0|Joint",
 "Senat|3ab689df-21ae-44c5-85ac-1f5e4bc8464d|David H McCormick|nan|2026-09-30|Verkauf|100001.0|Spouse",
