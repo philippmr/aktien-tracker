@@ -476,3 +476,62 @@ def crash_mail(hits: list[dict], allst: list[dict], dashboard_url=None) -> tuple
                 f"<span class='mut' style='font-size:11px;color:{MUTED}'>Stufen: 15 / 25 / 35 % unter Allzeithoch, jede Stufe wird "
                 f"einmal gemeldet. Keine Anlageberatung.</span></td></tr>")
     return f"Crash-Alarm: {worst['name']} {worst['drawdown'] * 100:.0f} %", _shell(rows)
+
+
+def _q(period: str) -> str:
+    d = pd.Timestamp(period)
+    return f"Q{(d.month - 1) // 3 + 1}/{d.year}"
+
+
+_PLAIN_CLS = {"COM", "COMMON", "COM NEW", "COMMON STOCK", "ORD", "ORD SHS", "SHS", "SHS NEW", "COM SHS", "COM STK", "NEW COM",
+              "SHARES", "CAP STK", "SPONSORED ADS", "SPONSORED ADR", "SPON ADR", "ADR", "ADS"}
+
+
+def _13f_name(r) -> str:
+    """Firmenname plus Wertpapierklasse, wenn sie etwas aussagt (ETF-Name, Aktiengattung)."""
+    cls = str(r.get("cls") or "").strip()
+    name = e(str(r["issuer"]).title())
+    return name if not cls or cls.upper() in _PLAIN_CLS else f"{name} <span style='font-weight:400'>· {e(cls.title())}</span>"
+
+
+def _pos_line(r, kind: str) -> str:
+    opt = f" ({e(r['putcall'])}-Option)" if r.get("putcall") else ""
+    w = r.get("weight_prev") if kind == "sold" else r.get("weight")
+    extra = ""
+    if kind in ("up", "down") and r.get("chg") is not None and not pd.isna(r["chg"]):
+        extra = f" · Stückzahl {r['chg'] * 100:+.0f} %"
+    color = {"new": GOOD, "up": GOOD, "down": MID, "sold": "#b91c1c"}[kind]
+    return (f"<tr><td class='line ink' style='padding:7px 0;border-bottom:1px solid {LINE};color:{INK};font-size:14px'>"
+            f"<b>{_13f_name(r)}</b>{opt}<span class='mut' style='color:{MUTED};font-size:12px'>{extra}</span></td>"
+            f"<td class='line' style='padding:7px 0;border-bottom:1px solid {LINE};text-align:right;font-weight:800;color:{color};"
+            f"white-space:nowrap;padding-left:8px'>{_pct(w)}</td></tr>")
+
+
+def superinvestor_mail(reports: list[dict], dashboard_url=None) -> tuple[str, str]:
+    rows = [_header("Neue Superinvestoren-Meldungen",
+                    "Was die großen Investoren im letzten Quartal gekauft und verkauft haben (13F-Meldung an die US-Börsenaufsicht). "
+                    "Achtung: Stand Quartalsende, gemeldet bis zu 45 Tage später.", dashboard_url)]
+    labels = [("new", "Neu gekauft"), ("up", "Aufgestockt (≥ 25 %)"), ("down", "Reduziert (≥ 25 %)"), ("sold", "Komplett verkauft")]
+    for r in reports:
+        rows.append(_section(e(r["name"]), f"{_q(r['period'])} · gemeldet {pd.Timestamp(r['filed']):%d.%m.%Y}"))
+        if r["empty"]:
+            rows.append(f"<tr><td style='padding:0 24px;font-size:14px' class='ink'>Keine meldepflichtigen US-Aktien mehr "
+                        f"(alles verkauft oder vertraulich gemeldet).</td></tr>")
+            continue
+        body = f"<div class='mut' style='font-size:12px;color:{MUTED};margin-bottom:6px'>{r['n']} Positionen · " \
+               f"{r['total'] / 1e9:.1f}".replace(".", ",") + " Mrd. $ · Anteil am Depot rechts</div>"
+        for kind, label in labels:
+            if r[kind]:
+                body += (f"<div class='ink' style='font-size:13px;font-weight:800;color:{INK};margin-top:10px'>{label}</div>"
+                         f"<table role='presentation' width='100%' cellspacing='0' cellpadding='0'>"
+                         + "".join(_pos_line(x, kind) for x in r[kind]) + "</table>")
+        if not any(r[k] for k, _ in labels):
+            body += f"<div class='ink' style='font-size:14px'>Keine größeren Änderungen.</div>"
+        body += ("<div style='margin-top:10px'>" + "".join(
+            _chip(f"<b>{_13f_name(x)}</b> {_pct(x['weight'], 0)}") for x in r["top"]) + "</div>")
+        rows.append(f"<tr><td style='padding:0 24px'>{body}</td></tr>")
+    rows.append(f"<tr><td style='padding:18px 24px 24px' class='mut'><div style='font-size:11px;color:{MUTED};line-height:1.5'>"
+                f"Nur US-Aktien und -Optionen, keine Anleihen, keine Auslandsaktien, keine Leerverkäufe. Im Backtest 2013–2026 "
+                f"hat stures Kopieren den S&amp;P 500 nicht geschlagen – nutze die Meldungen als Ideenquelle. Keine Anlageberatung.</div></td></tr>")
+    names = ", ".join(r["name"].split(" (")[0] for r in reports[:3])
+    return f"Superinvestoren: {names}{' …' if len(reports) > 3 else ''}", _shell(rows)

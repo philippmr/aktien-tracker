@@ -277,6 +277,19 @@ def dividends_and_crash(div, crash_st, meta: dict, today: str, digest_due: bool,
         meta["last_div"] = today
 
 
+def superinvestors(meta: dict, log=print) -> None:
+    """Mail bei neuen 13F-Meldungen der Superinvestoren (bei jedem Lauf geprüft)."""
+    from tracker import newsletter, superinvestors as si
+    try:
+        reports = si.check(meta, log)
+    except Exception as ex:
+        log(f"  13F-Check fehlgeschlagen: {ex}")
+        return
+    if reports:
+        send(*newsletter.superinvestor_mail(reports, os.environ.get("DASHBOARD_URL")))
+        log(f"  13F-Mail verschickt: {', '.join(r['name'] for r in reports)}")
+
+
 def auto(current, ranking, dashboard_path, prices, chances=None, top_traders=None, log=print,
          div=None, crash_st=None) -> None:
     """Wird bei jedem (3-stündlichen) Lauf aufgerufen und entscheidet, was verschickt wird."""
@@ -292,6 +305,7 @@ def auto(current, ranking, dashboard_path, prices, chances=None, top_traders=Non
     log_signals(ranking)
 
     dividends_and_crash(div, crash_st, meta, today, now.hour >= DIGEST_HOUR, log)
+    superinvestors(meta, log)
     if now.hour >= DIGEST_HOUR and meta.get("last_digest") != today:
         run(current, ranking, dashboard_path, log=log, chances=chances)   # Tagesmail
         meta["last_digest"] = today

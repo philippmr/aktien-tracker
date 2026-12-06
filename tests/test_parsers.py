@@ -227,3 +227,41 @@ def test_portfolio_entry_into_empty_date_columns(tmp_path, monkeypatch):
     prices = pd.DataFrame({"AAA": 10.0, "SPY": 500.0}, index=idx)
     pf = portfolio.update(pd.DataFrame(columns=["ticker", "name", "trade_score"]), prices, "trade")
     assert pf.loc[0, "status"] == "offen" and pf.loc[0, "entry_date"] == "2026-01-06"
+
+
+def test_13f_parse_and_diff():
+    from tracker import superinvestors as si, newsletter
+    xml = b"""<informationTable xmlns="http://www.sec.gov/edgar/document/thirteenf/informationtable">
+    <infoTable><nameOfIssuer>AMAZON COM INC</nameOfIssuer><titleOfClass>COM</titleOfClass><cusip>023135106</cusip>
+      <value>1000</value><shrsOrPrnAmt><sshPrnamt>100</sshPrnamt><sshPrnamtType>SH</sshPrnamtType></shrsOrPrnAmt></infoTable>
+    <infoTable><nameOfIssuer>VISTRA CORP</nameOfIssuer><titleOfClass>COM</titleOfClass><cusip>92840M102</cusip>
+      <value>500</value><shrsOrPrnAmt><sshPrnamt>50</sshPrnamt></shrsOrPrnAmt><putCall>Call</putCall></infoTable>
+    </informationTable>"""
+    rows = si.parse_infotable(xml)
+    assert [r["issuer"] for r in rows] == ["AMAZON COM INC", "VISTRA CORP"]
+    assert rows[1]["putcall"] == "Call" and rows[0]["shares"] == 100
+    mk = lambda rs: (lambda d: d.assign(weight=d["value"] / d["value"].sum()))(pd.DataFrame(rs))
+    prev = mk([dict(cusip="A", putcall="", issuer="ALPHA", cls="COM", value=100, shares=10),
+               dict(cusip="B", putcall="", issuer="BETA", cls="COM", value=100, shares=10),
+               dict(cusip="C", putcall="", issuer="GAMMA", cls="COM", value=100, shares=10)])
+    cur = mk([dict(cusip="A", putcall="", issuer="ALPHA", cls="COM", value=200, shares=20),   # +100 %
+              dict(cusip="B", putcall="", issuer="BETA", cls="COM", value=50, shares=5),     # -50 %
+              dict(cusip="D", putcall="", issuer="DELTA", cls="COM", value=100, shares=10)])  # neu; C verkauft
+    d = si.diff(cur, prev)
+    assert [x["issuer"] for x in d["new"]] == ["DELTA"]
+    assert [x["issuer"] for x in d["up"]] == ["ALPHA"]
+    assert [x["issuer"] for x in d["down"]] == ["BETA"]
+    assert [x["issuer"] for x in d["sold"]] == ["GAMMA"]
+    subj, body = newsletter.superinvestor_mail([dict(name="Peter Thiel (Thiel Macro)", period="2026-09-30",
+                                                     filed="2026-11-16", **d)])
+    assert "Peter Thiel" in subj and "Delta" in body and "Komplett verkauft" in body
+
+
+def test_13f_first_run_only_remembers(monkeypatch):
+    from tracker import superinvestors as si
+    monkeypatch.setattr(si, "MANAGERS", {1: "Test"})
+    monkeypatch.setattr(si, "filings", lambda cik: [dict(acc="a2", filed="2026-11-16", period="2026-09-30"),
+                                                    dict(acc="a1", filed="2026-08-14", period="2026-06-30")])
+    meta = {}
+    assert si.check(meta) == [] and meta["13f"]["1"] == "a2"
+    assert si.check(meta) == []                       # nichts Neues
