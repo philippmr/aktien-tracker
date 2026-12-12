@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-11T05:58:01",
+"updated": "2026-12-12T14:52:18",
 "seen": [
 "Exekutive|$FILE|Arjun Mody|ACN|2026-06-02|Verkauf|1001.0|",
 "Exekutive|$FILE|Arjun Mody|ADBE|2026-06-02|Verkauf|1001.0|",
@@ -699,6 +699,7 @@
 "Exekutive|$FILE|Scott Kupor|RVMD|2026-07-30|Verkauf|1001.0|",
 "Exekutive|$FILE|Scott Kupor|nan|2026-08-07|Verkauf|1001.0|",
 "Exekutive|$FILE|Scott Kupor|nan|2026-08-07|Verkauf|500001.0|",
+"Exekutive|$FILE|Stephen Vaden|HD|2026-09-14|Verkauf|1001.0|",
 "Exekutive|$FILE|Walter Clayton|AAPL|2026-10-21|Verkauf|250001.0|",
 "Exekutive|$FILE|Walter Clayton|ACN|2026-10-21|Verkauf|1001.0|",
 "Exekutive|$FILE|Walter Clayton|ADI|2026-10-21|Verkauf|15001.0|",
@@ -1441,6 +1442,7 @@
 "House|20036855|Michael Rulli|LLY|2026-11-04|Teilverkauf|1001.0|Selbst",
 "House|20036855|Michael Rulli|NVDA|2026-10-28|Teilverkauf|1001.0|Selbst",
 "House|20036864|Terri Sewell|TPR|2026-11-05|Verkauf|1001.0|Selbst",
+"House|20036867|Jake Auchincloss|STT|2026-11-17|Teilverkauf|50001.0|Ehepartner",
 "House|20036875|Kevin Hern|ACLLY|2026-11-10|Verkauf|1001.0|Gemeinsam",
 "House|20036875|Kevin Hern|ASML|2026-11-09|Teilverkauf|15001.0|Gemeinsam",
 "House|20036875|Kevin Hern|CMI|2026-11-16|Teilverkauf|15001.0|Gemeinsam",
@@ -1483,6 +1485,7 @@
 "House|20037975|Steve Cohen|nan|2026-11-25|Kauf|250001.0|Selbst",
 "House|20037987|Carol Miller|CVX|2026-11-02|Teilverkauf|15001.0|Ehepartner",
 "House|20037987|Carol Miller|EOG|2026-11-02|Teilverkauf|1001.0|Ehepartner",
+"House|20038015|David Taylor|T|2026-12-09|Verkauf|1001.0|Selbst",
 "Senat|028aef33-dc0d-44a1-992f-aa35ee42685b|A. Mitchell McConnell, Jr.|WFC|2026-09-01|Kauf|15001.0|Spouse",
 "Senat|02b5fe88-e8e1-4ef3-b6b5-6a46b420fb3c|Sheldon Whitehouse|AMGN|2026-10-15|Verkauf|15001.0|Spouse",
 "Senat|02b5fe88-e8e1-4ef3-b6b5-6a46b420fb3c|Sheldon Whitehouse|MSFT|2026-10-15|Teilverkauf|1001.0|Spouse",
